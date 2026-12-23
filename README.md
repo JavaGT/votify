@@ -189,6 +189,7 @@ The file is created automatically on first run. Command-line arguments override 
 | `--no-config-file`, `-n` / - | Don't use a config file | `false` |
 | `--database-path` / `database_path` | Path to the SQLite database file for registering successfully downloaded media | `null` |
 | `--store-failed-downloads` / `store_failed_downloads` | Store failed downloads in the database, skipping them on subsequent runs (no-op without `--database-path`) | `false` |
+| `--prune-database` / `prune_database` | Remove database entries whose files no longer exist before downloading (no-op without `--database-path`) | `false` |
 | `--auto-media-option` / `auto_media_option` | Auto media option | `null` |
 | **Spotify** | | |
 | `--session-type` / `session_type` | Session type to use | `librespot` |

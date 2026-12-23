@@ -35,6 +35,19 @@ class Database:
         self.cursor.execute("DELETE FROM media WHERE id = ?", (media_id,))
         self.connection.commit()
 
+    def remove_missing(self) -> int:
+        self.cursor.execute("SELECT id, path FROM media")
+        missing_ids = [
+            (media_id,)
+            for media_id, path in self.cursor.fetchall()
+            if not Path(path).exists()
+        ]
+        if not missing_ids:
+            return 0
+        self.cursor.executemany("DELETE FROM media WHERE id = ?", missing_ids)
+        self.connection.commit()
+        return len(missing_ids)
+
     def close(self) -> None:
         self.connection.close()
 

@@ -89,8 +89,15 @@ async def main(config: CliConfig):
 
     if config.database_path:
         database = Database(config.database_path)
+        if config.prune_database:
+            removed_entries = database.remove_missing()
+            logger.info(
+                f"Removed {removed_entries} entry(s) with missing files from database"
+            )
         flat_filter = database.flat_filter
     else:
+        if config.prune_database:
+            logger.warning("--prune-database has no effect without --database-path")
         database = None
         flat_filter = None
 
