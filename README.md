@@ -203,6 +203,7 @@ The file is created automatically on first run. Command-line arguments override 
 | `--save-cover-file` / `save_cover_file` | Save cover as a separate file | `false` |
 | `--save-playlist-file` / `save_playlist_file` | Save a M3U8 playlist file when downloading a playlist | `false` |
 | `--overwrite` / `overwrite` | Overwrite existing files | `false` |
+| `--break-on-existing` / `break_on_existing` | Stop processing the current URL when an item is already in the database or its media file already exists | `false` |
 | `--cover-size` / `cover_size` | Cover size to use | `extra-large` |
 | `--exclude-tags` / `exclude_tags` | Comma-separated tags to exclude | `null` |
 | `--truncate` / `truncate` | Maximum length of file/folder names | `null` |

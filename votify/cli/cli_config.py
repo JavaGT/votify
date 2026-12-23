@@ -500,6 +500,17 @@ class CliConfig:
             is_flag=True,
         ),
     ]
+    break_on_existing: Annotated[
+        bool,
+        option(
+            "--break-on-existing",
+            help=(
+                "Stop processing the current URL when an item is already in the "
+                "database or its media file already exists"
+            ),
+            is_flag=True,
+        ),
+    ]
     synced_lyrics_only: Annotated[
         bool,
         option(

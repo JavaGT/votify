@@ -260,10 +260,20 @@ async def main(config: CliConfig):
                 logger.info(
                     download_queue_progress + f' Skipping "{media_title}": {str(e)}'
                 )
+                if config.break_on_existing:
+                    logger.info(
+                        download_queue_progress + " Stopping due to --break-on-existing"
+                    )
+                    break
             except VotifyDownloaderException as e:
                 logger.warning(
                     download_queue_progress + f' Skipping "{media_title}": {str(e)}'
                 )
+                if config.break_on_existing and isinstance(e, VotifyMediaFileExists):
+                    logger.info(
+                        download_queue_progress + " Stopping due to --break-on-existing"
+                    )
+                    break
             except Exception as e:
                 error_count += 1
                 logger.error(
