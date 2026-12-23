@@ -8,7 +8,7 @@ import base62
 import httpx
 from httpx_retries import RetryTransport, Retry
 
-from ..utils import safe_json
+from ..utils import create_retrying_client, safe_json
 from .constants import (
     AUDIO_STREAM_URLS_API_URL,
     CLIENT_TOKEN_URL,
@@ -38,6 +38,13 @@ from .proto.playplay_pb2 import PlayPlayLicenseRequest, PlayPlayLicenseResponse
 from .totp import Totp
 
 logger = logging.getLogger(__name__)
+
+API_RETRY = Retry(
+    total=6,
+    allowed_methods=[*Retry.RETRYABLE_METHODS, "POST"],
+    backoff_factor=1,
+    status_forcelist=[429, 500, 502, 503, 504],
+)
 
 
 class SpotifyApi:
@@ -119,15 +126,8 @@ class SpotifyApi:
         await self._initialize_user_profile()
 
     def _initialize_client(self) -> None:
-        self._transport = RetryTransport(
-            retry=Retry(
-                total=6,
-                backoff_factor=1,
-                status_forcelist=[429, 500, 502, 503, 504],
-            )
-        )
-        self.client = httpx.AsyncClient(
-            transport=self._transport,
+        self.client = create_retrying_client(
+            API_RETRY,
             timeout=TIMEOUT,
         )
 
@@ -565,8 +565,8 @@ class SpotifyApi:
         return video_manifest
 
     async def get_seek_table(self, file_id: str) -> dict:
-        async with httpx.AsyncClient(
-            transport=self._transport,
+        async with create_retrying_client(
+            API_RETRY,
             timeout=TIMEOUT,
         ) as client:
             response = await client.get(
@@ -703,19 +703,34 @@ class SpotifyApi:
         return track_credits
 
     async def get_widevine_license(self, challenge: bytes, media_type: str) -> bytes:
-        await self._refresh_authorization_if_needed()
+        for attempt in range(2):
+            await self._refresh_authorization_if_needed()
 
-        response = await self.client.post(
-            WIDEVINE_LICENSE_API_URL.format(type=media_type),
-            content=challenge,
-        )
+            response = await self.client.post(
+                WIDEVINE_LICENSE_API_URL.format(type=media_type),
+                content=challenge,
+            )
+
+            if response.status_code == 401 and attempt == 0:
+                self._authorization_expire_time = 0
+                continue
+            break
+
         widevine_license = response.content
 
         if response.status_code != 200 or not widevine_license:
+            response_text = response.text
+            if response.status_code == 403:
+                response_text = (
+                    f"{response_text} Spotify rejected this Widevine request. "
+                    "This usually means the current .wvd is not accepted for this "
+                    "stream, or the current account is not entitled to the selected "
+                    "quality."
+                ).strip()
             raise VotifyRequestException(
                 name="Widevine license",
                 response_status_code=response.status_code,
-                response_text=response.text,
+                response_text=response_text,
             )
 
         logger.debug(

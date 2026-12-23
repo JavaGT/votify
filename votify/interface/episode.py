@@ -124,7 +124,6 @@ class SpotifyEpisodeInterface(SpotifyAudioInterface):
 
         raise VotifyMediaFormatNotAvailableException(
             media_id=episode_data["uri"].split(":")[-1],
-            media_metadata=episode_data,
         )
 
     async def _get_stream_info(

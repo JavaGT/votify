@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 # dropped.
 DECRYPTION_CHUNK_SIZE = 1024 * 1024
 assert DECRYPTION_CHUNK_SIZE > 167
+YTDLP_RETRIES = 3
 
 
 class SpotifyAudioDownloader(SpotifyBaseDownloader):
@@ -54,6 +55,7 @@ class SpotifyAudioDownloader(SpotifyBaseDownloader):
                 "quiet": True,
                 "no_warnings": True,
                 "noprogress": self.silent,
+                "retries": YTDLP_RETRIES,
             }
         ) as ydl:
             http_downloader = HttpFD(ydl, ydl.params)
