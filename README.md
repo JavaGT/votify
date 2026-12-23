@@ -189,6 +189,7 @@ The file is created automatically on first run. Command-line arguments override 
 | `--no-config-file`, `-n` / - | Don't use a config file | `false` |
 | `--database-path` / `database_path` | Path to the SQLite database file for registering successfully downloaded media | `null` |
 | `--store-failed-downloads` / `store_failed_downloads` | Store failed downloads in the database, skipping them on subsequent runs (no-op without `--database-path`) | `false` |
+| `--prune-database` / `prune_database` | Remove database entries whose files no longer exist before downloading (no-op without `--database-path`) | `false` |
 | `--auto-media-option` / `auto_media_option` | Auto media option | `null` |
 | **Spotify** | | |
 | `--session-type` / `session_type` | Session type to use | `librespot` |
@@ -202,6 +203,7 @@ The file is created automatically on first run. Command-line arguments override 
 | `--save-cover-file` / `save_cover_file` | Save cover as a separate file | `false` |
 | `--save-playlist-file` / `save_playlist_file` | Save a M3U8 playlist file when downloading a playlist | `false` |
 | `--overwrite` / `overwrite` | Overwrite existing files | `false` |
+| `--break-on-existing` / `break_on_existing` | Stop processing the current URL when an item is already in the database or its media file already exists | `false` |
 | `--cover-size` / `cover_size` | Cover size to use | `extra-large` |
 | `--exclude-tags` / `exclude_tags` | Comma-separated tags to exclude | `null` |
 | `--truncate` / `truncate` | Maximum length of file/folder names | `null` |

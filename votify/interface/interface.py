@@ -41,6 +41,16 @@ class SpotifyInterface:
         self.prefer_video = prefer_video
         self.flat_filter = flat_filter
 
+    async def _get_flat_filter_result(self, media_metadata: dict) -> str | None:
+        if not self.flat_filter:
+            return None
+
+        flat_filter_result = self.flat_filter(media_metadata)
+        if asyncio.iscoroutine(flat_filter_result):
+            flat_filter_result = await flat_filter_result
+
+        return flat_filter_result
+
     async def _get_track_media(
         self,
         track_id: str,
@@ -63,17 +73,13 @@ class SpotifyInterface:
             base_media.error = VotifyMediaUnstreamableException(track_id)
             return base_media
 
-        if self.flat_filter:
-            flat_filter_result = self.flat_filter(track_data)
-            if asyncio.iscoroutine(flat_filter_result):
-                flat_filter_result = await flat_filter_result
-
-            if flat_filter_result:
-                base_media.error = VotifyMediaFlatFilterException(
-                    track_id,
-                    flat_filter_result,
-                )
-                return base_media
+        flat_filter_result = await self._get_flat_filter_result(track_data)
+        if flat_filter_result:
+            base_media.error = VotifyMediaFlatFilterException(
+                track_id,
+                flat_filter_result,
+            )
+            return base_media
 
         try:
             if (
@@ -125,17 +131,13 @@ class SpotifyInterface:
             base_media.error = VotifyMediaUnstreamableException(episode_id)
             return base_media
 
-        if self.flat_filter:
-            flat_filter_result = self.flat_filter(episode_data)
-            if asyncio.iscoroutine(flat_filter_result):
-                flat_filter_result = await flat_filter_result
-
-            if flat_filter_result:
-                base_media.error = VotifyMediaFlatFilterException(
-                    episode_id,
-                    flat_filter_result,
-                )
-                return base_media
+        flat_filter_result = await self._get_flat_filter_result(episode_data)
+        if flat_filter_result:
+            base_media.error = VotifyMediaFlatFilterException(
+                episode_id,
+                flat_filter_result,
+            )
+            return base_media
 
         try:
             if "VIDEO" in episode_data["mediaTypes"] and self.prefer_video:
@@ -252,6 +254,20 @@ class SpotifyInterface:
                     media_id=track_id,
                     media_metadata=track_data,
                 )
+                flat_filter_result = await self._get_flat_filter_result(track_data)
+                if flat_filter_result:
+                    base_media.error = VotifyMediaFlatFilterException(
+                        track_id,
+                        flat_filter_result,
+                    )
+                    base_media.playlist_metadata = playlist_data
+                    base_media.playlist_tags = self.base.get_playlist_tags(
+                        playlist_data,
+                        index,
+                    )
+                    yield base_media
+                    continue
+
                 media = None
 
                 try:
@@ -570,6 +586,15 @@ class SpotifyInterface:
                     media_id=track_id,
                     media_metadata=track_data,
                 )
+                flat_filter_result = await self._get_flat_filter_result(track_data)
+                if flat_filter_result:
+                    base_media.error = VotifyMediaFlatFilterException(
+                        track_id,
+                        flat_filter_result,
+                    )
+                    yield base_media
+                    continue
+
                 media = None
 
                 try:

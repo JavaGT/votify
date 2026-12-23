@@ -89,8 +89,15 @@ async def main(config: CliConfig):
 
     if config.database_path:
         database = Database(config.database_path)
+        if config.prune_database:
+            removed_entries = database.remove_missing()
+            logger.info(
+                f"Removed {removed_entries} entry(s) with missing files from database"
+            )
         flat_filter = database.flat_filter
     else:
+        if config.prune_database:
+            logger.warning("--prune-database has no effect without --database-path")
         database = None
         flat_filter = None
 
@@ -249,13 +256,24 @@ async def main(config: CliConfig):
                 await downloader.download(item)
                 downloaded = True
             except VotifyMediaFlatFilterException as e:
+                downloader.add_skipped_playlist_track(item, e.result)
                 logger.info(
                     download_queue_progress + f' Skipping "{media_title}": {str(e)}'
                 )
+                if config.break_on_existing:
+                    logger.info(
+                        download_queue_progress + " Stopping due to --break-on-existing"
+                    )
+                    break
             except VotifyDownloaderException as e:
                 logger.warning(
                     download_queue_progress + f' Skipping "{media_title}": {str(e)}'
                 )
+                if config.break_on_existing and isinstance(e, VotifyMediaFileExists):
+                    logger.info(
+                        download_queue_progress + " Stopping due to --break-on-existing"
+                    )
+                    break
             except Exception as e:
                 error_count += 1
                 logger.error(

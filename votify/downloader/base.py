@@ -7,9 +7,8 @@ import subprocess
 from io import BytesIO
 from pathlib import Path
 
-import httpx
 from async_lru import alru_cache
-from httpx_retries import Retry, RetryTransport
+from httpx_retries import Retry
 from mutagen.flac import FLAC, Picture
 from mutagen.mp4 import MP4, MP4Cover
 from mutagen.oggvorbis import OggVorbis, OggVorbisHeaderError
@@ -18,7 +17,7 @@ from PIL import Image
 from ..interface.enums import MediaType
 from ..interface.interface import SpotifyInterface
 from ..interface.types import MediaTags, PlaylistTags
-from ..utils import CustomStringFormatter
+from ..utils import CustomStringFormatter, create_retrying_client
 from .constants import ILLEGAL_CHAR_REPLACEMENT, ILLEGAL_CHARS_RE, TEMP_PATH_TEMPLATE
 
 logger = logging.getLogger(__name__)
@@ -281,9 +280,8 @@ class SpotifyBaseDownloader:
 
     @alru_cache()
     async def get_cover_bytes(self, cover_url: str) -> bytes | None:
-        transport = RetryTransport(retry=COVER_RETRY)
-        async with httpx.AsyncClient(
-            transport=transport,
+        async with create_retrying_client(
+            COVER_RETRY,
             timeout=COVER_REQUEST_TIMEOUT,
         ) as client:
             response = await client.get(cover_url)

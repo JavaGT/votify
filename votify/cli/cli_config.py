@@ -140,6 +140,17 @@ class CliConfig:
             is_flag=True,
         ),
     ]
+    prune_database: Annotated[
+        bool,
+        option(
+            "--prune-database",
+            help=(
+                "Remove database entries whose files no longer exist before "
+                "downloading (no-op without --database-path)"
+            ),
+            is_flag=True,
+        ),
+    ]
     # API specific options
     session_type: Annotated[
         SessionType,
@@ -486,6 +497,17 @@ class CliConfig:
         option(
             "--overwrite",
             help="Overwrite existing media files",
+            is_flag=True,
+        ),
+    ]
+    break_on_existing: Annotated[
+        bool,
+        option(
+            "--break-on-existing",
+            help=(
+                "Stop processing the current URL when an item is already in the "
+                "database or its media file already exists"
+            ),
             is_flag=True,
         ),
     ]

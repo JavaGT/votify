@@ -171,6 +171,28 @@ class SpotifyDownloader:
         if temp_path.exists() and temp_path.is_dir():
             shutil.rmtree(temp_path, ignore_errors=True)
 
+    def add_skipped_playlist_track(
+        self,
+        item: DownloadItem | None,
+        final_path: str | None,
+    ) -> None:
+        if (
+            not self.save_playlist_file
+            or item is None
+            or item.media is None
+            or not getattr(item.media, "playlist_tags", None)
+            or not final_path
+            or not Path(final_path).exists()
+        ):
+            return
+
+        playlist_tags = item.media.playlist_tags
+        self.base.update_playlist_file(
+            self.base.get_playlist_file_path(playlist_tags),
+            str(final_path),
+            playlist_tags.track,
+        )
+
     async def _initial_processing(self, item: DownloadItem) -> None:
         if self.skip_processing:
             return
