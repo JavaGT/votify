@@ -249,6 +249,7 @@ async def main(config: CliConfig):
                 await downloader.download(item)
                 downloaded = True
             except VotifyMediaFlatFilterException as e:
+                downloader.add_skipped_playlist_track(item, e.result)
                 logger.info(
                     download_queue_progress + f' Skipping "{media_title}": {str(e)}'
                 )
